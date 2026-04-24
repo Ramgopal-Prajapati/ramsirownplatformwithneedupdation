@@ -1,0 +1,199 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ course.title }} - RamSirDeviX{% endblock %}
+{% block extra_css %}
+<style>
+.course-hero{background:linear-gradient(135deg,var(--dark2),var(--dark3));padding:80px 20px 60px;border-bottom:1px solid var(--border);}
+.course-hero-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr;gap:50px;align-items:center;}
+.breadcrumb{display:flex;gap:10px;align-items:center;color:var(--text-muted);font-size:.85rem;margin-bottom:20px;font-family:var(--font-mono);}
+.breadcrumb a{color:var(--primary);text-decoration:none;}
+.course-hero-title{font-family:var(--font-head);font-size:2rem;font-weight:800;line-height:1.2;margin-bottom:15px;}
+.course-hero-desc{color:var(--text-muted);line-height:1.7;margin-bottom:25px;}
+.course-card-sidebar{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;position:sticky;top:90px;}
+.course-card-img{height:200px;background:linear-gradient(135deg,var(--dark3),var(--card2));display:flex;align-items:center;justify-content:center;font-size:5rem;overflow:hidden;}
+.course-card-img img{width:100%;height:100%;object-fit:cover;}
+.course-card-body{padding:25px;}
+.price-tag{font-family:var(--font-head);font-size:1.8rem;font-weight:900;color:var(--primary);margin-bottom:5px;}
+.course-features{list-style:none;margin:20px 0;}
+.course-features li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);color:var(--text-muted);font-size:.9rem;}
+.course-features li i{color:var(--primary);width:20px;}
+.tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:30px;}
+.tab-btn{padding:12px 24px;background:none;border:none;color:var(--text-muted);cursor:pointer;font-family:var(--font-body);font-size:1rem;border-bottom:3px solid transparent;transition:.3s;font-weight:500;}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.module-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:12px;display:flex;align-items:center;gap:15px;transition:.3s;}
+.module-item:hover{border-color:var(--primary);}
+.module-num{width:40px;height:40px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:.9rem;color:#000;font-weight:700;flex-shrink:0;}
+.module-num.completed{background:linear-gradient(135deg,#00ff88,#00cc66);}
+.module-info{flex:1;}
+.module-title{font-weight:600;margin-bottom:3px;}
+.module-duration{font-size:.8rem;color:var(--text-muted);font-family:var(--font-mono);}
+.module-lock{color:var(--text-muted);}
+.status-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:.8rem;font-family:var(--font-mono);font-weight:600;}
+.status-pending{background:rgba(255,200,0,0.1);border:1px solid rgba(255,200,0,0.3);color:#ffd700;}
+.status-approved{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:var(--accent);}
+.status-rejected{background:rgba(255,50,50,0.1);border:1px solid rgba(255,50,50,0.3);color:#ff6666;}
+@media(max-width:800px){.course-hero-inner{grid-template-columns:1fr;}.course-card-sidebar{position:static;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="course-hero">
+  <div class="course-hero-inner">
+    <div>
+      <div class="breadcrumb">
+        <a href="/">Home</a> <i class="fas fa-chevron-right"></i>
+        <a href="/courses/">Courses</a> <i class="fas fa-chevron-right"></i>
+        <span>{{ course.title }}</span>
+      </div>
+      <span class="badge {% if course.course_type == 'free' %}badge-free{% else %}badge-paid{% endif %}" style="margin-bottom:15px;display:inline-block;">
+        {% if course.course_type == 'free' %}🆓 FREE COURSE{% else %}💰 PAID COURSE{% endif %}
+      </span>
+      <h1 class="course-hero-title">{{ course.title }}</h1>
+      <p class="course-hero-desc">{{ course.description }}</p>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;color:var(--text-muted);font-family:var(--font-mono);font-size:.85rem;margin-bottom:20px;">
+        <span><i class="fas fa-clock" style="color:var(--primary);"></i> {{ course.duration }}</span>
+        <span><i class="fas fa-signal" style="color:var(--primary);"></i> {{ course.get_level_display }}</span>
+        <span><i class="fas fa-book" style="color:var(--primary);"></i> {{ modules.count }} Modules</span>
+        <span><i class="fas fa-users" style="color:var(--primary);"></i> {{ course.enrollments.count }} Students</span>
+      </div>
+      {% if enrollment %}
+        <div class="status-badge status-{{ enrollment.status }}" style="margin-bottom:20px;">
+          {% if enrollment.status == 'pending' %}<i class="fas fa-hourglass-half"></i> Enrollment Pending{% elif enrollment.status == 'approved' %}<i class="fas fa-check-circle"></i> Enrolled{% else %}<i class="fas fa-times-circle"></i> Rejected{% endif %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="course-card-sidebar">
+      <div class="course-card-img">
+        {% if course.thumbnail %}<img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+        {% else %}{% if 'python' in course.title|lower %}🐍{% elif 'web' in course.title|lower or 'frontend' in course.title|lower %}🌐{% elif 'sql' in course.title|lower %}🗄️{% else %}💻{% endif %}
+        {% endif %}
+      </div>
+      <div class="course-card-body">
+        <div class="price-tag">{% if course.course_type == 'free' %}FREE{% else %}₹{{ course.price }}{% endif %}</div>
+        <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:20px;">{% if course.course_type == 'free' %}No cost — completely free access{% else %}One-time payment, lifetime access{% endif %}</p>
+
+        {% if user.is_authenticated %}
+          {% if enrollment %}
+            {% if enrollment.status == 'approved' %}
+              {% if modules %}
+                <a href="/courses/{{ course.slug }}/module/{{ modules.first.id }}/" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:10px;">
+                  <i class="fas fa-play"></i> Continue Learning
+                </a>
+              {% endif %}
+            {% elif enrollment.status == 'pending' %}
+              <button class="btn" style="width:100%;justify-content:center;background:rgba(255,200,0,0.2);color:#ffd700;border:1px solid rgba(255,200,0,0.3);cursor:not-allowed;margin-bottom:10px;">
+                <i class="fas fa-hourglass-half"></i> Pending Approval
+              </button>
+            {% else %}
+              <button class="btn" style="width:100%;justify-content:center;background:rgba(255,50,50,0.1);color:#ff6666;border:1px solid rgba(255,50,50,0.3);cursor:not-allowed;margin-bottom:10px;">
+                <i class="fas fa-times"></i> Enrollment Rejected
+              </button>
+            {% endif %}
+          {% else %}
+            <form method="post" action="/courses/{{ course.slug }}/enroll/">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:10px;">
+                <i class="fas fa-graduation-cap"></i> Enroll Now
+              </button>
+            </form>
+          {% endif %}
+        {% else %}
+          <a href="/login/?next=/courses/{{ course.slug }}/" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:10px;">
+            <i class="fas fa-sign-in-alt"></i> Login to Enroll
+          </a>
+        {% endif %}
+        <a href="#" onclick="openDemoModal();return false;" class="btn btn-outline" style="width:100%;justify-content:center;margin-bottom:15px;">
+          Book Free Demo
+        </a>
+        <ul class="course-features">
+          <li><i class="fas fa-clock"></i> Duration: {{ course.duration }}</li>
+          <li><i class="fas fa-signal"></i> Level: {{ course.get_level_display }}</li>
+          <li><i class="fas fa-book"></i> {{ modules.count }} Modules</li>
+          <li><i class="fas fa-infinity"></i> Lifetime Access</li>
+          <li><i class="fas fa-certificate"></i> Certificate on Completion</li>
+          <li><i class="fab fa-whatsapp"></i> WhatsApp Support</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab(this,'overview')">Overview</button>
+      <button class="tab-btn" onclick="switchTab(this,'modules')">Modules ({{ modules.count }})</button>
+      <button class="tab-btn" onclick="switchTab(this,'reviews')">Reviews ({{ reviews.count }})</button>
+    </div>
+
+    <div class="tab-content active" id="tab-overview">
+      {% if course.overview %}
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:30px;margin-bottom:25px;">
+        <h3 style="font-family:var(--font-head);color:var(--primary);margin-bottom:15px;"><i class="fas fa-eye"></i> Overview</h3>
+        <p style="color:var(--text-muted);line-height:1.8;">{{ course.overview }}</p>
+      </div>
+      {% endif %}
+      {% if course.introduction %}
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:30px;">
+        <h3 style="font-family:var(--font-head);color:var(--primary);margin-bottom:15px;"><i class="fas fa-info-circle"></i> Introduction</h3>
+        <p style="color:var(--text-muted);line-height:1.8;">{{ course.introduction }}</p>
+      </div>
+      {% endif %}
+      {% if not course.overview and not course.introduction %}
+      <p style="color:var(--text-muted);">{{ course.description }}</p>
+      {% endif %}
+    </div>
+
+    <div class="tab-content" id="tab-modules">
+      <p style="color:var(--text-muted);margin-bottom:25px;font-family:var(--font-mono);font-size:.9rem;">{{ modules.count }} modules in this course</p>
+      {% for module in modules %}
+      <div class="module-item">
+        <div class="module-num {% if module.id in completed_modules %}completed{% endif %}">
+          {% if module.id in completed_modules %}<i class="fas fa-check"></i>{% else %}{{ forloop.counter }}{% endif %}
+        </div>
+        <div class="module-info">
+          <div class="module-title">{{ module.title }}</div>
+          {% if module.description %}<div style="color:var(--text-muted);font-size:.85rem;margin-top:3px;">{{ module.description|truncatewords:15 }}</div>{% endif %}
+          <div class="module-duration">{% if module.duration %}<i class="fas fa-clock"></i> {{ module.duration }}{% endif %} {% if module.youtube_url %}&nbsp;🎥 Video Included{% endif %}</div>
+        </div>
+        {% if enrollment and enrollment.status == 'approved' %}
+          <a href="/courses/{{ course.slug }}/module/{{ module.id }}/" class="btn btn-sm btn-primary">
+            {% if module.id in completed_modules %}Review{% else %}Start{% endif %}
+          </a>
+        {% else %}
+          <span class="module-lock"><i class="fas fa-lock"></i></span>
+        {% endif %}
+      </div>
+      {% empty %}
+      <p style="color:var(--text-muted);text-align:center;padding:40px;">Modules will be added soon by admin.</p>
+      {% endfor %}
+    </div>
+
+    <div class="tab-content" id="tab-reviews">
+      {% if user.is_authenticated and enrollment and enrollment.status == 'approved' %}
+      <a href="/reviews/add/" class="btn btn-primary" style="margin-bottom:25px;display:inline-flex;"><i class="fas fa-star"></i> Add Review</a>
+      {% endif %}
+      {% for review in reviews %}
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:15px;">
+        <div class="stars" style="font-size:.9rem;">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+        {% if review.title %}<h4 style="margin:8px 0;color:var(--text);">{{ review.title }}</h4>{% endif %}
+        <p style="color:var(--text-muted);line-height:1.7;">{{ review.comment }}</p>
+        <p style="color:var(--primary);font-size:.85rem;margin-top:10px;font-family:var(--font-mono);">— {{ review.student.get_full_name|default:review.student.username }}</p>
+      </div>
+      {% empty %}
+      <p style="color:var(--text-muted);">No reviews yet. Be the first to review!</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tabId).classList.add('active');
+}
+</script>
+{% endblock %}

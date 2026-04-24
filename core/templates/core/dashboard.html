@@ -1,0 +1,140 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard - RamSirDeviX{% endblock %}
+{% block extra_css %}
+<style>
+.dash-hero{background:linear-gradient(135deg,var(--dark2),var(--dark3));padding:60px 20px 40px;border-bottom:1px solid var(--border);}
+.dash-grid{display:grid;grid-template-columns:280px 1fr;gap:30px;}
+.dash-sidebar{position:sticky;top:90px;height:fit-content;}
+.dash-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+.profile-top{background:linear-gradient(135deg,var(--dark3),var(--card2));padding:30px;text-align:center;}
+.avatar-circle{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:2rem;color:#000;margin:0 auto 15px;overflow:hidden;}
+.avatar-circle img{width:100%;height:100%;object-fit:cover;}
+.profile-name{font-family:var(--font-head);font-size:1.1rem;margin-bottom:3px;}
+.profile-username{color:var(--text-muted);font-family:var(--font-mono);font-size:.85rem;}
+.dash-nav{padding:15px;}
+.dash-nav-item{display:flex;align-items:center;gap:12px;padding:12px 15px;border-radius:10px;color:var(--text-muted);text-decoration:none;font-weight:500;transition:.2s;}
+.dash-nav-item:hover,.dash-nav-item.active{background:rgba(0,212,255,0.1);color:var(--primary);}
+.dash-nav-item i{width:20px;text-align:center;}
+.stat-mini{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;}
+.stat-mini-num{font-family:var(--font-head);font-size:1.8rem;color:var(--primary);font-weight:800;}
+.stat-mini-label{color:var(--text-muted);font-size:.85rem;margin-top:5px;}
+.enroll-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:25px;margin-bottom:20px;display:flex;align-items:center;gap:20px;transition:.3s;}
+.enroll-card:hover{border-color:var(--primary);}
+.enroll-icon{width:60px;height:60px;background:linear-gradient(135deg,var(--dark3),var(--card2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;}
+.enroll-info{flex:1;}
+.enroll-title{font-family:var(--font-head);font-size:1rem;margin-bottom:5px;}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:20px;font-size:.75rem;font-family:var(--font-mono);}
+.pill-pending{background:rgba(255,200,0,0.1);color:#ffd700;border:1px solid rgba(255,200,0,0.3);}
+.pill-approved{background:rgba(0,255,136,0.1);color:var(--accent);border:1px solid rgba(0,255,136,0.3);}
+.pill-rejected{background:rgba(255,50,50,0.1);color:#ff6666;border:1px solid rgba(255,50,50,0.3);}
+@media(max-width:800px){.dash-grid{grid-template-columns:1fr;}.dash-sidebar{position:static;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="dash-hero">
+  <div class="container">
+    <div class="section-tag">// student area</div>
+    <h1 class="section-title" style="text-align:left;">Welcome, {{ user.first_name|default:user.username }}! 👋</h1>
+    <p style="color:var(--text-muted);">Track your learning progress and manage your courses</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="dash-grid">
+      <!-- Sidebar -->
+      <div class="dash-sidebar">
+        <div class="dash-card" style="margin-bottom:20px;">
+          <div class="profile-top">
+            <div class="avatar-circle">
+              {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">
+              {% else %}{{ user.first_name|first|upper|default:user.username|first|upper }}{% endif %}
+            </div>
+            <div class="profile-name">{{ user.get_full_name|default:user.username }}</div>
+            <div class="profile-username">@{{ user.username }}</div>
+          </div>
+          <div class="dash-nav">
+            <a href="/dashboard/" class="dash-nav-item active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+            <a href="/profile/" class="dash-nav-item"><i class="fas fa-user-edit"></i> Edit Profile</a>
+            <a href="/courses/" class="dash-nav-item"><i class="fas fa-book"></i> Browse Courses</a>
+            <a href="/reviews/add/" class="dash-nav-item"><i class="fas fa-star"></i> Write Review</a>
+            <a href="/logout/" class="dash-nav-item" style="color:#ff6666;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div class="grid-2" style="gap:12px;">
+          <div class="stat-mini">
+            <div class="stat-mini-num">{{ enrollments.count }}</div>
+            <div class="stat-mini-label">Enrolled</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-num">{{ course_progress|length }}</div>
+            <div class="stat-mini-label">Active</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main -->
+      <div>
+        <h2 style="font-family:var(--font-head);font-size:1.3rem;color:var(--primary);margin-bottom:25px;"><i class="fas fa-graduation-cap"></i> My Courses</h2>
+
+        {% if course_progress %}
+          {% for cp in course_progress %}
+          <div class="enroll-card">
+            <div class="enroll-icon">
+              {% if 'python' in cp.enrollment.course.title|lower %}🐍{% elif 'web' in cp.enrollment.course.title|lower or 'frontend' in cp.enrollment.course.title|lower %}🌐{% elif 'sql' in cp.enrollment.course.title|lower %}🗄️{% else %}💻{% endif %}
+            </div>
+            <div class="enroll-info">
+              <div class="enroll-title">{{ cp.enrollment.course.title }}</div>
+              <div style="margin:8px 0;">
+                <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-muted);margin-bottom:4px;font-family:var(--font-mono);">
+                  <span>Progress</span><span>{{ cp.done }}/{{ cp.total }} modules</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:{{ cp.pct }}%"></div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="status-pill pill-approved"><i class="fas fa-check"></i> {{ cp.pct }}% Complete</span>
+                {% if cp.enrollment.course.modules.first %}
+                  <a href="/courses/{{ cp.enrollment.course.slug }}/module/{{ cp.enrollment.course.modules.first.id }}/" class="btn btn-sm btn-primary">Continue</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% endif %}
+
+        <!-- Pending/Rejected enrollments -->
+        {% for enrollment in enrollments %}
+          {% if enrollment.status != 'approved' %}
+          <div class="enroll-card">
+            <div class="enroll-icon">💻</div>
+            <div class="enroll-info">
+              <div class="enroll-title">{{ enrollment.course.title }}</div>
+              <div style="margin-top:8px;">
+                <span class="status-pill {% if enrollment.status == 'pending' %}pill-pending{% else %}pill-rejected{% endif %}">
+                  {% if enrollment.status == 'pending' %}<i class="fas fa-hourglass-half"></i> Pending Admin Approval{% else %}<i class="fas fa-times"></i> Enrollment Rejected{% endif %}
+                </span>
+              </div>
+              {% if enrollment.status == 'pending' %}
+                <p style="color:var(--text-muted);font-size:.85rem;margin-top:8px;">Your enrollment is under review. Admin will approve shortly.</p>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+
+        {% if not enrollments %}
+        <div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
+          <i class="fas fa-book-open" style="font-size:3rem;color:var(--primary);display:block;margin-bottom:20px;"></i>
+          <h3 style="font-family:var(--font-head);margin-bottom:10px;">No Enrollments Yet</h3>
+          <p>Explore our courses and enroll to start learning!</p>
+          <a href="/courses/" class="btn btn-primary" style="margin-top:20px;"><i class="fas fa-rocket"></i> Browse Courses</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

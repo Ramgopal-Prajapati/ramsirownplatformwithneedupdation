@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% block title %}Write Review - RamSirDeviX{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:100px 20px 50px;">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:50px 40px;width:100%;max-width:550px;">
+    <div style="text-align:center;margin-bottom:30px;">
+      <div class="section-tag">// share your experience</div>
+      <h2 class="section-title">Write a Review</h2>
+    </div>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Course (Optional)</label>
+        <select name="course" class="form-control">
+          <option value="">General / Overall Experience</option>
+          {% for course in courses %}<option value="{{ course.id }}">{{ course.title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rating *</label>
+        <select name="rating" class="form-control" required>
+          <option value="5">⭐⭐⭐⭐⭐ - Excellent (5/5)</option>
+          <option value="4">⭐⭐⭐⭐ - Very Good (4/5)</option>
+          <option value="3">⭐⭐⭐ - Good (3/5)</option>
+          <option value="2">⭐⭐ - Average (2/5)</option>
+          <option value="1">⭐ - Poor (1/5)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Review Title</label>
+        <input type="text" name="title" class="form-control" placeholder="Short summary of your experience">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Review *</label>
+        <textarea name="comment" class="form-control" rows="5" placeholder="Share your learning experience..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Role</label>
+        <input type="text" name="role" class="form-control" placeholder="e.g. Student, Developer, Fresher">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        <i class="fas fa-paper-plane"></i> Submit Review
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

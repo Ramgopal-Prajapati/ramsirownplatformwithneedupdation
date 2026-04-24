@@ -1,0 +1,55 @@
+{% extends 'core/base.html' %}
+{% block title %}About - RamSirDeviX{% endblock %}
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--dark2),var(--dark3));padding:80px 20px 60px;border-bottom:1px solid var(--border);">
+  <div class="container" style="display:grid;grid-template-columns:1fr 1.5fr;gap:50px;align-items:center;">
+    <div>
+      <img src="https://ramgopal-prajapati.github.io/Ramgopal/assets/img/my21.jpg" alt="Ramgopal Prajapati"
+        style="width:100%;border-radius:20px;border:2px solid var(--border);box-shadow:0 0 30px rgba(0,212,255,0.2);"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div style="display:none;width:100%;height:350px;background:linear-gradient(135deg,var(--dark3),var(--card2));border-radius:20px;align-items:center;justify-content:center;font-size:6rem;">👨‍💻</div>
+    </div>
+    <div>
+      <div class="section-tag">// your trainer</div>
+      <h1 class="section-title" style="text-align:left;">Ramgopal Prajapati</h1>
+      <p style="color:var(--secondary);font-family:var(--font-mono);font-size:.9rem;margin-bottom:20px;">Technical Trainer & Freelance Engineer · Indore, M.P.</p>
+      <p style="color:var(--text-muted);line-height:1.8;margin-bottom:15px;">B.Tech IT graduate currently pursuing M.Tech, with 2+ years experience in technical training at Samyak Computer Classes and Infywings Education.</p>
+      <p style="color:var(--text-muted);line-height:1.8;margin-bottom:25px;">Expert in Full-Stack Development (Python/Django, React), Data Science, Cloud Computing, Generative AI, and Cybersecurity. Strong focus on real-world projects and industry-ready skills.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:25px;">
+        {% for skill in "Python/Django,React,Data Science,Cloud,Cybersecurity,Gen AI,SQL,Git"|split:"," %}
+        <span style="background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);color:var(--primary);padding:6px 14px;border-radius:20px;font-size:.85rem;font-family:var(--font-mono);">{{ skill }}</span>
+        {% endfor %}
+      </div>
+      <div style="display:flex;gap:15px;flex-wrap:wrap;">
+        <a href="tel:+919753528324" class="btn btn-primary"><i class="fas fa-phone"></i> +91-9753528324</a>
+        <a href="https://wa.me/919753528324" target="_blank" class="btn btn-orange"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <a href="https://ramgopal-prajapati.github.io/Ramgopal/" target="_blank" class="btn btn-outline"><i class="fas fa-globe"></i> Portfolio</a>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">// skills & expertise</div>
+      <h2 class="section-title">Technical Skills</h2>
+    </div>
+    <div class="grid-4">
+      {% for skill,pct in "HTML/CSS:100,JavaScript:60,Python/Django:90,Database/SQL:80,React.js:80,Cloud Computing:80,Data Science:80,Cybersecurity:80"|split:"," %}
+      {% with parts=skill|split:":" %}
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div style="font-weight:600;margin-bottom:10px;color:var(--text);">{{ parts.0 }}</div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:{{ parts.1 }}%"></div>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:.8rem;color:var(--primary);margin-top:5px;">{{ parts.1 }}%</div>
+      </div>
+      {% endwith %}
+      {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:40px;">
+      <a href="https://forms.gle/2NwK7zXw9v7p8ed99" target="_blank" class="btn btn-primary"><i class="fas fa-graduation-cap"></i> Book Free Career Counseling</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

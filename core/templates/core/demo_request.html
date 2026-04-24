@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}
+{% block title %}Book Demo - RamSirDeviX{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:100px 20px 50px;background:radial-gradient(ellipse at 50% 50%,rgba(255,107,0,0.06) 0%,transparent 60%);">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:50px 40px;width:100%;max-width:580px;">
+    <div style="text-align:center;margin-bottom:30px;">
+      <div class="section-tag">// free demo class</div>
+      <h2 class="section-title">Book Your Free Demo</h2>
+      <p style="color:var(--text-muted);">Fill in your details and we'll connect on WhatsApp within 24 hours</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="Your full name" required>
+      </div>
+      <div class="grid-2" style="gap:15px;">
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone *</label>
+          <input type="tel" name="phone" class="form-control" placeholder="+91 XXXXX XXXXX" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Course Interested In *</label>
+        <select name="course" class="form-control" required>
+          <option value="">-- Select Course --</option>
+          {% for course in courses %}<option>{{ course.title }}</option>{% endfor %}
+          <option>Other / Career Guidance</option>
+        </select>
+      </div>
+      <div class="grid-2" style="gap:15px;">
+        <div class="form-group">
+          <label class="form-label">Preferred Time *</label>
+          <input type="text" name="demo_timing" class="form-control" placeholder="e.g. Mon 6 PM" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mode *</label>
+          <select name="mode" class="form-control" required>
+            <option value="online">Online (Meet/Zoom)</option>
+            <option value="offline">Offline (Indore)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message (Optional)</label>
+        <textarea name="message" class="form-control" rows="3" placeholder="Any specific topics or questions..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        <i class="fab fa-whatsapp"></i> Submit — We'll contact on WhatsApp
+      </button>
+    </form>
+    <div style="text-align:center;margin-top:20px;color:var(--text-muted);font-size:.9rem;">
+      Or call directly: <a href="tel:+919753528324" style="color:var(--primary);">+91-9753528324</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
